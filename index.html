@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Квест осанки</title>
+<meta name="claude:search" content="Иллюстрированный ежедневный комплекс из 8 упражнений для спины и осанки у подростка, оформленный как игра. У каждого упражнения две картинки (старт и движение), число повторов и счётчик с очками опыта. Похоже на трекер зарядки или лечебной физкультуры.">
+<meta name="theme-color" content="#6c4cf1"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--mut:#5d6679;--acc:#6c4cf1;--ok:#14a870;--line:#dfe3ec;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141c;--card:#1b1f2b;--ink:#eef0f6;--mut:#a3abbd;--acc:#a592ff;--ok:#3dd598;--line:#2c3243;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141c;--card:#1b1f2b;--ink:#eef0f6;--mut:#a3abbd;--acc:#a592ff;--ok:#3dd598;--line:#2c3243;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{margin:8px 0 4px;font-size:26px}
+.sub{color:var(--mut);margin:0 0 12px}
+.warn{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--mut)}
+.warn b{color:var(--ink)}
+.hud{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;z-index:5}
+.bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .3s}
+.rank{display:flex;justify-content:space-between;font-weight:600;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.card.done{border-color:var(--ok)}
+h2{font-size:19px;margin:0 0 2px}
+.g{color:var(--mut);font-size:14px;margin:0 0 8px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fr div{text-align:center;font-size:13px;color:var(--mut)}
+svg{width:100%;height:auto;background:var(--bg);border-radius:10px}
+svg line{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}
+svg circle{fill:none;stroke:var(--ink);stroke-width:3}
+svg .b{stroke:var(--acc);stroke-width:4}
+svg .fl{stroke:var(--line);stroke-width:2}
+.d{margin:10px 0 4px}
+.t{font-size:14px;color:var(--mut);margin:4px 0 10px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;background:var(--acc);color:#fff;cursor:pointer}
+button.s{background:var(--line);color:var(--ink)}
+.n{font-weight:700}
+.n.ok{color:var(--ok)}
+.rs{display:block;margin:20px auto}
+</style></head><body><main>
+<h1>🏆 Квест осанки</h1>
+<p class="sub">8 упражнений на день. Делай 1–2 круга (20–30 минут), отмечай повторы и набирай очки опыта.</p>
+<div class="warn"><b>Важно.</b> Это щадящий базовый комплекс по мотивам листа от врача: только симметричные упражнения, без скручиваний, наклонов вперёд, прыжков и виса. Покажите его врачу ЛФК или ортопеду: при сколиозе II ст. он может добавить специальные коррекционные упражнения. Боль, онемение или слабость в ногах: остановиться и сообщить врачу.</div>
+<div class="hud"><div class="bar"><i id="pb"></i></div><div class="rank"><span id="rk"></span><span id="xp"></span></div></div>
+<div id="list"></div>
+<button class="s rs" id="rs">Начать день заново</button>
+</main>
+<script>
+// Позы: h = голова [x,y]; l = линии [x1,y1,x2,y2,(1 = акцент)]; f = линия пола
+var E=[
+{t:"1. «Стенка-осанка»",g:"Ты статуя: замри и не шевелись",f:80,c:["Стоим","Встаём на носочки"],
+ d:"Встань спиной к стене: затылок, лопатки, ягодицы, икры и пятки касаются стены. Поднимись на носочки, задержись на счёт 3–4, опустись.",
+ t2:"Подбородок смотрит ровно вперёд, живот слегка подтянут.",n:6,u:"повторов",
+ a:{h:[60,14],l:[[60,21,60,50],[60,50,58,80],[60,50,62,80],[60,28,54,48],[68,4,68,80,1]]},
+ b:{h:[60,8],l:[[60,15,60,44],[60,44,58,76],[60,44,62,76],[60,22,54,42],[68,4,68,80,1]]}},
+{t:"2. «Мешочек на голове»",g:"Не урони сокровище",f:80,c:["Стоим ровно","Присели"],
+ d:"Поставь на голову лёгкий мешочек с крупой или песком. Медленно присядь, колени разводи в стороны, спина прямая. Встань, не уронив мешочек.",
+ t2:"Приседай неглубоко и без рывков. Спина не округляется.",n:6,u:"повторов",
+ a:{h:[50,16],l:[[43,7,57,7,1],[50,23,50,50],[50,50,48,80],[50,50,52,80],[50,30,40,44]]},
+ b:{h:[44,28],l:[[37,19,51,19,1],[44,35,44,58],[44,58,64,60],[64,60,58,80],[44,40,58,44]]}},
+{t:"3. «Кошка»",g:"Кошка сердитая, но добрая",f:80,c:["Сердитая: спина дугой","Ровная спина"],
+ d:"Встань на четвереньки. Округли спину дугой, подбородок к груди. Затем вернись в ровную спину, как стол. Двигайся плавно.",
+ t2:"Вниз не прогибайся (поясница и так с лордозом). Нейтральная спина, и всё.",n:8,u:"повторов",
+ a:{h:[24,58],l:[[32,50,50,38],[50,38,70,50],[32,50,32,80],[70,50,70,80],[70,80,90,80]]},
+ b:{h:[24,46],l:[[32,48,50,48],[50,48,70,48],[32,48,32,80],[70,48,70,80],[70,80,90,80]]}},
+{t:"4. «Птица-собака»",g:"Стань стрелкой компаса",f:80,c:["Стол","Рука и нога вытянуты"],
+ d:"Из четверенек вытяни правую руку вперёд и левую ногу назад: получается одна прямая линия. Держи 3–5 секунд, вернись. Затем левая рука и правая нога.",
+ t2:"Чередуй стороны поровну: 6 раз + 6 раз. Таз не качается, спина ровная.",n:12,u:"повторов (6+6)",
+ a:{h:[24,46],l:[[32,48,70,48],[32,48,32,80],[70,48,70,80],[70,80,90,80]]},
+ b:{h:[24,44],l:[[32,48,70,48],[32,48,32,80],[70,48,70,80],[70,80,80,80],[32,48,8,46],[70,48,96,50]]}},
+{t:"5. «Самолётик»",g:"Взлетаем! Держим высоту",f:76,c:["На взлётной полосе","Взлёт"],
+ d:"Лёжа на животе, руки вперёд или в стороны. По команде «взлетаем!» подними голову, грудь и руки. Держи 3–5 секунд, опустись.",
+ t2:"Смотри в пол, шея длинная. Ноги можно почти не поднимать. Поясницу не заламывай.",n:6,u:"повторов",
+ a:{h:[20,66],l:[[28,70,64,70],[64,70,92,70],[28,70,4,72]]},
+ b:{h:[20,57],l:[[28,64,64,70],[64,70,94,66],[28,64,6,56]]}},
+{t:"6. «Жук»",g:"Перевёрнутый жук ползёт",f:76,c:["Лапки вверх","Вытягиваем руку и ногу"],
+ d:"Лёжа на спине, поясница прижата к полу, колени согнуты, руки вверх. Медленно вытяни противоположные руку и ногу, не отрывая поясницу. Вернись и смени сторону.",
+ t2:"Если поясница отрывается от пола, делай движение меньше. Чередуй стороны: 6+6.",n:12,u:"повторов (6+6)",
+ a:{h:[18,70],l:[[26,72,64,72],[26,72,26,48],[64,72,64,50],[64,50,84,50]]},
+ b:{h:[18,70],l:[[26,72,64,72],[26,72,26,48],[26,72,4,70],[64,72,64,50],[64,50,84,50],[64,72,92,72]]}},
+{t:"7. «Мостик для машин»",g:"Под мостом проезжает машинка",f:76,c:["Лёжа, стопы на полу","Мост"],
+ d:"Лёжа на спине, ноги согнуты, стопы на полу. Подними таз до прямой линии плечи–колени, держи 3–5 секунд, медленно опусти.",
+ t2:"Напрягай ягодицы, а не поясницу. Не выгибайся высоко.",n:6,u:"повторов",
+ a:{h:[18,70],l:[[26,72,60,72],[60,72,76,52],[76,52,86,74],[26,73,48,73]]},
+ b:{h:[18,70],l:[[26,72,60,56],[60,56,76,52],[76,52,86,74],[26,73,48,73]]}},
+{t:"8. «Дыхание-шарик»",g:"Надуй рёбра как шарик",f:76,c:["Выдох","Вдох"],
+ d:"Лёжа на спине, ладони на нижних рёбрах. Медленный вдох носом: рёбра расширяются в стороны. Длинный выдох через губы-трубочку.",
+ t2:"Без напряжения и без нажима руками. Спокойно, как будто сдуваешь свечку.",n:5,u:"дыханий",
+ a:{h:[18,70],l:[[26,72,64,72],[64,72,76,52],[76,52,88,74],[32,72,42,66]]},
+ b:{h:[18,70],l:[[26,72,45,66],[45,66,64,72],[64,72,76,52],[76,52,88,74],[32,71,44,64]]}}
+];
+var K='pq-'+new Date().toLocaleDateString('sv'),cnt=E.map(function(){return 0});
+try{var sv=JSON.parse(localStorage.getItem(K));if(sv&&sv.length==E.length)cnt=sv}catch(e){}
+function fr(p,f){var s='<svg viewBox="0 0 100 90" role="img" aria-label="поза"><line class="fl" x1="0" y1="'+f+'" x2="100" y2="'+f+'"/><circle cx="'+p.h[0]+'" cy="'+p.h[1]+'" r="7"/>';
+p.l.forEach(function(l){s+='<line'+(l[4]?' class="b"':'')+' x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"/>'});return s+'</svg>'}
+var L=document.getElementById('list');
+L.innerHTML=E.map(function(e,i){return '<section class="card" id="c'+i+'"><h2>'+e.t+'</h2><p class="g">'+e.g+'</p><div class="fr"><div>'+fr(e.a,e.f)+e.c[0]+'</div><div>'+fr(e.b,e.f)+e.c[1]+'</div></div><p class="d">'+e.d+'</p><p class="t">💡 '+e.t2+'</p><div class="row"><button data-i="'+i+'">+1 повтор</button><span class="n" id="n'+i+'"></span></div></section>'}).join('');
+function up(){var done=0;E.forEach(function(e,i){var ok=cnt[i]>=e.n;if(ok)done++;document.getElementById('n'+i).textContent=ok?'✅ готово! +10 XP':cnt[i]+' / '+e.n+' '+e.u;document.getElementById('n'+i).className='n'+(ok?' ok':'');document.getElementById('c'+i).className='card'+(ok?' done':'')});
+var xp=done*10,r=done==8?'Легенда осанки 👑':done>=6?'Мастер осанки 🥇':done>=3?'Ловкач 🥈':'Новичок 🥉';
+document.getElementById('pb').style.width=done/8*100+'%';document.getElementById('xp').textContent=xp+' / 80 XP';document.getElementById('rk').textContent=r;try{localStorage.setItem(K,JSON.stringify(cnt))}catch(e){}}
+L.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var i=+b.dataset.i;if(cnt[i]<E[i].n)cnt[i]++;up()});
+document.getElementById('rs').addEventListener('click',function(){cnt=zero();up()});
+up();
+</script></body></html>
