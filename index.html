@@ -43,6 +43,7 @@ button.s{background:var(--line);color:var(--ink)}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--acc);color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;text-align:center;display:none;z-index:20}
 svg text{fill:var(--mut);font-size:9px}
 h3{margin:18px 0 6px}
+.st{border-left:4px solid var(--acc);padding-left:8px}
 </style>
 </head>
 <body><main>
@@ -50,7 +51,7 @@ h3{margin:18px 0 6px}
 <div class="nav"><button class="s on" data-p="t">Тренировка</button><button class="s" data-p="s">Статистика</button><button class="s" data-p="a">Награды</button></div>
 
 <div id="p-t">
-<p class="sub">Три комплекса: А, Б и В. Делай по одному в день по кругу (А, Б, В, А…). В каждом 8–9 упражнений, около 20–25 минут. Отмечай повторы и набирай очки опыта.</p>
+<p class="sub">Три комплекса: А, Б и В. Делай по одному в день по кругу (А, Б, В, А…). Внутри комплекса упражнения сгруппированы по положению: сначала у стены, потом на полу, потом с предметом. Отмечай повторы и набирай очки опыта.</p>
 <div class="warn"><b>Важно.</b> Это щадящий базовый комплекс по мотивам листа от врача: только симметричные упражнения, без скручиваний, наклонов вперёд, прыжков и виса. Покажите его врачу ЛФК или ортопеду: при сколиозе он может добавить специальные коррекционные упражнения. Боль, онемение или слабость в ногах: остановиться и сообщить врачу.</div>
 <div class="tabs" id="dt"><button class="s" data-d="A">А · Осанка</button><button class="s" data-d="B">Б · Спина</button><button class="s" data-d="C">В · Корсет</button></div>
 <p class="t" id="hint">★ — комплекс на сегодня по плану. Порядок: А → Б → В → А… По одному комплексу в день, около 20–25 минут.</p>
@@ -199,7 +200,7 @@ E[24]={t:"«Колобок»",g:"Свернись в клубочек",f:76,c:["
  t2:"Голову держи на полу: лоб к коленям не тянуть и не качаться вперёд-назад. Это мягкое расслабление поясницы.",n:5,u:"раз по 10–15 секунд",
  a:{h:[18,70],l:[[26,72,64,72],[64,72,92,72],[26,73,40,73]]},
  b:{h:[18,70],l:[[26,72,64,72],[64,72,52,56],[52,56,62,68],[28,72,48,58,1]]}};
-var DAYS={A:[0,16,9,1,12,13,22,7],B:[2,3,4,14,15,19,23,11],C:[8,24,5,17,18,6,20,10,21]},cur="A",sug="A",K="posture-quest-v3",MN=["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"],MIN=3;
+var DAYS={A:[0,9,16,8,6,7,1,12],B:[13,10,11,24,15,2,3,19,23],C:[22,21,5,17,20,4,14,18]},cur="A",sug="A",K="posture-quest-v3",MN=["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"],MIN=3;
 function P(n){return n<10?"0"+n:""+n}
 function dk(d){return d.getFullYear()+"-"+P(d.getMonth()+1)+"-"+P(d.getDate())}
 var now=new Date(),T=dk(now),S={days:{},visits:0,lastV:0,badges:{},prizes:{},got:{}};
@@ -237,8 +238,10 @@ function fr(p,f){var s='<svg viewBox="0 0 100 90" role="img" aria-label="поз�
 p.l.forEach(function(l){s+='<line'+(l[4]?' class="b"':'')+' x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'"/>'});return s+'</svg>'}
 function lab(i){var d=DAYS.A.indexOf(i)>=0?DAYS.A:DAYS.B.indexOf(i)>=0?DAYS.B:DAYS.C;return (d.indexOf(i)+1)+'. '}
 var L=document.getElementById('list'),$=function(id){return document.getElementById(id)};
-L.innerHTML=E.map(function(e,i){return '<section class="card" id="c'+i+'"><h2>'+lab(i)+e.t.replace(/^\d+\. /,'')+'</h2><p class="g">'+e.g+'</p><div class="fr"><div>'+fr(e.a,e.f)+e.c[0]+'</div><div>'+fr(e.b,e.f)+e.c[1]+'</div></div><p class="d">'+e.d+'</p><p class="t">💡 '+e.t2+'</p><div class="row"><button data-i="'+i+'">+1 повтор</button><span class="n" id="n'+i+'"></span></div></section>'}).join('');
-function up(){var set=DAYS[cur],d=D(T),done=0;E.forEach(function(e,i){var ok=d.c[i]>=e.n,inn=set.indexOf(i)>=0,c=$('c'+i),n=$('n'+i);c.style.display=inn?'':'none';if(ok&&inn)done++;n.textContent=ok?'✅ готово! +10 XP':d.c[i]+' / '+e.n+' '+e.u;n.className='n'+(ok?' ok':'');c.className='card'+(ok?' done':'')});
+var CH=E.map(function(e,i){return '<section class="card" id="c'+i+'"><h2>'+lab(i)+e.t.replace(/^\d+\. /,'')+'</h2><p class="g">'+e.g+'</p><div class="fr"><div>'+fr(e.a,e.f)+e.c[0]+'</div><div>'+fr(e.b,e.f)+e.c[1]+'</div></div><p class="d">'+e.d+'</p><p class="t">💡 '+e.t2+'</p><div class="row"><button data-i="'+i+'">+1 повтор</button><span class="n" id="n'+i+'"></span></div></section>'});
+var ST={0:'w',9:'w',13:'w',10:'w',22:'w',16:'f',8:'f',6:'f',7:'f',11:'f',24:'f',15:'f',2:'f',3:'f',21:'f',5:'f',17:'f',20:'f',4:'f',14:'f',1:'o',12:'o',19:'o',23:'o',18:'o'},SN={w:['🧱 У стены','Понадобится свободная стена. Для «Школьной осанки» ещё стул.'],f:['🧘 На полу','Понадобится коврик.'],o:['🎒 С предметом','Понадобятся мешочек с крупой и лёгкий мяч (надувной или фитбол).']};
+L.innerHTML=Object.keys(DAYS).map(function(k){var last='',h='<div class="day" id="dd'+k+'">';DAYS[k].forEach(function(i){if(ST[i]!==last){last=ST[i];h+='<h3 class="st">'+SN[last][0]+'</h3><p class="t">'+SN[last][1]+' Все упражнения блока делай подряд, не меняя положения.</p>'}h+=CH[i]});return h+'</div>'}).join('');
+function up(){Object.keys(DAYS).forEach(function(k){$('dd'+k).style.display=k===cur?'':'none'});var set=DAYS[cur],d=D(T),done=0;E.forEach(function(e,i){var ok=d.c[i]>=e.n,inn=set.indexOf(i)>=0,c=$('c'+i),n=$('n'+i);c.style.display=inn?'':'none';if(ok&&inn)done++;n.textContent=ok?'✅ готово! +10 XP':d.c[i]+' / '+e.n+' '+e.u;n.className='n'+(ok?' ok':'');c.className='card'+(ok?' done':'')});
 var t=tot();$('pb').style.width=done/set.length*100+'%';$('xp').textContent='Сегодня '+done+'/'+set.length+' · всего '+t.xp+' XP';$('rk').textContent=lvl(t.xp);
 document.querySelectorAll('#dt button').forEach(function(b){b.dataset.o=b.dataset.o||b.textContent;b.textContent=b.dataset.o+(b.dataset.d===sug?' ★':'');b.classList.toggle('on',b.dataset.d===cur)});
 BG.forEach(function(b){if(!S.badges[b[0]]&&b[4](t)){S.badges[b[0]]=T;toast('🎉 Новая награда: '+b[1]+' '+b[2])}});save();return done}
